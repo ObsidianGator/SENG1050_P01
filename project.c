@@ -32,9 +32,15 @@ void loadFile(HashTable* table, const char* filename);
 
 void readCountry(char* country, size_t size);
 
+int readInteger(const char* prompt);
+
 void clearInputBuffer(void);
 
+void printParcel(const Parcel* parcel);
+
 void displayParcels(Parcel* root, const char* country);
+
+void displayParcelsByWeight(Parcel* root, const char* country, int weight, char comparison);
 
 
 int main(void)
@@ -70,8 +76,29 @@ int main(void)
 
         case 2:
         {
-            
+            int index;
+            int weight;
+            char comparison;
+
+            readCountry(country, sizeof(country));
+
+            weight = readInteger("Enter weight in grams: ");
+
+            printf("Enter H for heavier or L for lighter: ");
+            scanf_s(" %c", &comparison, 1);
+            clearInputBuffer();
+
+            if (comparison != 'H' && comparison != 'h' && comparison != 'L' && comparison != 'l') {
+                printf("Invalid comparison choice.\n");
+            }
+            else {
+                index = getBucketIndex(country);
+
+                displayParcelsByWeight(table.buckets[index], country, weight, comparison);
+            }
+
             break;
+
         }
 
         case 3:
@@ -237,6 +264,28 @@ void readCountry(char* country, size_t size)
     }
 }
 
+
+int readInteger(const char* prompt)
+{
+    int value;
+    int result;
+
+    while (1) {
+        printf("%s", prompt);
+
+        result = scanf_s("%d", &value);
+
+        if (result == 1) {
+            clearInputBuffer();
+            return value;
+        }
+
+        printf("Invalid integer.\n");
+        clearInputBuffer();
+    }
+}
+
+
 void clearInputBuffer(void)
 {
     int character;
@@ -244,6 +293,15 @@ void clearInputBuffer(void)
     while ((character = getchar()) != '\n' && character != EOF) {
     }
 }
+
+
+void printParcel(const Parcel* parcel)
+{
+    printf("Destination: %s\n", parcel->destination);
+    printf("Weight: %d grams\n", parcel->weight);
+    printf("Valuation: $%.2f\n", parcel->valuation);
+}
+
 
 void displayParcels(Parcel* root, const char* country)
 {
@@ -258,4 +316,26 @@ void displayParcels(Parcel* root, const char* country)
     }
 
     displayParcels(root->right, country);
+}
+
+
+void displayParcelsByWeight(Parcel* root, const char* country, int weight, char comparison)
+{
+    if (root == NULL) {
+        return;
+    }
+
+    displayParcelsByWeight(root->left, country, weight, comparison);
+
+    if (strcmp(root->destination, country) == 0) {
+        if ((comparison == 'H' || comparison == 'h') && root->weight > weight) {
+            printParcel(root);
+        }
+
+        if ((comparison == 'L' || comparison == 'l') && root->weight < weight) {
+            printParcel(root);
+        }
+    }
+
+    displayParcelsByWeight(root->right, country, weight, comparison);
 }
