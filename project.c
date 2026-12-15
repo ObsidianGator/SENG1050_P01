@@ -1,7 +1,16 @@
+/*
+* FILE : project.c
+* PROJECT : SENG1050_P01
+* PROGRAMMER : Ethan Halstead
+* FIRST VERSION : 2026-10-15
+* DESCRIPTION :
+* This file is the only file of the program.
+*/
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+//Macros
 #define TABLE_SIZE 127
 #define MAX_COUNTRY_LENGTH 20
 #define FIND_CHEAPEST 1
@@ -9,6 +18,7 @@
 #define FIND_LIGHTEST 3
 #define FIND_HEAVIEST 4
 
+//Structure Definitions
 typedef struct Parcel {
     char* destination;
     int weight;
@@ -22,44 +32,32 @@ typedef struct {
 } HashTable;
 
 
-
+//Function Prototypes
 void initializeTable(HashTable* table);
-
 unsigned long djb2hash(unsigned char* str);
-
 int getBucketIndex(const char* country);
-
 Parcel* createParcel(const char* destination, int weight, float valuation);
-
 void insertParcel(Parcel** root, Parcel* newParcel);
-
 void loadFile(HashTable* table, const char* filename);
-
 void readCountry(char* country, size_t size);
-
 int readInteger(const char* prompt);
-
 void clearInputBuffer(void);
-
 void printParcel(const Parcel* parcel);
-
 void displayParcels(Parcel* root, const char* country);
-
 void displayParcelsByWeight(Parcel* root, const char* country, int weight, char comparison);
-
 void calculateTotals(Parcel* root, const char* country, int* totalWeight, float* totalValuation);
-
 void findParcelByValuation(Parcel* root, const char* country, Parcel** result, int criteria);
-
 Parcel* findParcelByWeight(Parcel* root, int criteria);
-
 void freeTable(HashTable* table);
-
 void freeTree(Parcel* root);
 
 
-
-
+/*
+* FUNCTION : main
+* DESCRIPTION : the starting point of the program that calls everywhere else
+* PARAMETERS : N/A
+* RETURNS : int
+*/
 int main(void)
 {
     HashTable table;
@@ -199,7 +197,12 @@ int main(void)
     return 0;
 }
 
-
+/*
+* FUNCTION : initializeTable
+* DESCRIPTION : Initializes the hash table to have all its buckets points to NULL
+* PARAMETERS : HashTable* table
+* RETURNS : N/A
+*/
 void initializeTable(HashTable* table)
 {
     int i;
@@ -209,7 +212,12 @@ void initializeTable(HashTable* table)
     }
 }
 
-
+/*
+* FUNCTION : djb2hash
+* DESCRIPTION : Hash equation from the linked website
+* PARAMETERS : unsigned char* str
+* RETURNS : unsigned long
+*/
 unsigned long djb2hash(unsigned char* str)
 {
     unsigned long hash = 5381;
@@ -221,13 +229,23 @@ unsigned long djb2hash(unsigned char* str)
     return hash;
 }
 
-
+/*
+* FUNCTION : getBucketIndex
+* DESCRIPTION : gets the index of the bucket by calling the hash function.
+* PARAMETERS : const char* country
+* RETURNS : int
+*/
 int getBucketIndex(const char* country)
 {
     return (int)(djb2hash(country) % TABLE_SIZE);
 }
 
-
+/*
+* FUNCTION : createParcel
+* DESCRIPTION : creates a new parcel with the given data
+* PARAMETERS : const char* destination, int weight, float valuation
+* RETURNS : Parcel*
+*/
 Parcel* createParcel(const char* destination, int weight, float valuation)
 {
     Parcel* newParcel;
@@ -262,7 +280,12 @@ Parcel* createParcel(const char* destination, int weight, float valuation)
     return newParcel;
 }
 
-
+/*
+* FUNCTION : insertParcel
+* DESCRIPTION : Inserts a given parcel into the bst from the root
+* PARAMETERS : Parcel** root, Parcel* newParcel
+* RETURNS : N/A
+*/
 void insertParcel(Parcel** root, Parcel* newParcel)
 {
     if (*root == NULL) {
@@ -280,8 +303,12 @@ void insertParcel(Parcel** root, Parcel* newParcel)
     }
 }
 
-
-
+/*
+* FUNCTION : loadFile
+* DESCRIPTION : Loads the file contents into the hash table and in tern, bst
+* PARAMETERS : HashTable* table, const char* filename
+* RETURNS : N/A
+*/
 void loadFile(HashTable* table, const char* filename)
 {
     FILE* file = NULL;
@@ -318,7 +345,12 @@ void loadFile(HashTable* table, const char* filename)
     fclose(file);
 }
 
-
+/*
+* FUNCTION : readCountry
+* DESCRIPTION : reads the user input for a country
+* PARAMETERS : char* country, size_t size
+* RETURNS : N/A
+*/
 void readCountry(char* country, size_t size)
 {
     int result;
@@ -334,7 +366,12 @@ void readCountry(char* country, size_t size)
     }
 }
 
-
+/*
+* FUNCTION : readInteger
+* DESCRIPTION : reads the user input for an int
+* PARAMETERS : const char* prompt
+* RETURNS : N/A
+*/
 int readInteger(const char* prompt)
 {
     int value;
@@ -355,7 +392,12 @@ int readInteger(const char* prompt)
     }
 }
 
-
+/*
+* FUNCTION : clearInputBuffer
+* DESCRIPTION : clears the input buffer for any extra input leftover
+* PARAMETERS : N/A
+* RETURNS : N/A
+*/
 void clearInputBuffer(void)
 {
     int character;
@@ -364,7 +406,12 @@ void clearInputBuffer(void)
     }
 }
 
-
+/*
+* FUNCTION : printParcel
+* DESCRIPTION : prints the contents of a give parcel to the user
+* PARAMETERS : const Parcel* parcel
+* RETURNS : N/A
+*/
 void printParcel(const Parcel* parcel)
 {
     printf("Destination: %s\n", parcel->destination);
@@ -372,7 +419,12 @@ void printParcel(const Parcel* parcel)
     printf("Valuation: $%.2f\n", parcel->valuation);
 }
 
-
+/*
+* FUNCTION : displayParcels
+* DESCRIPTION : displays all the parcels for a given country
+* PARAMETERS : Parcel* root, const char* country
+* RETURNS : N/A
+*/
 void displayParcels(Parcel* root, const char* country)
 {
     if (root == NULL) {
@@ -388,7 +440,12 @@ void displayParcels(Parcel* root, const char* country)
     displayParcels(root->right, country);
 }
 
-
+/*
+* FUNCTION : displayParcelsByWeight
+* DESCRIPTION : Displays all the parcels of a given country that are higher or lower than a given weight
+* PARAMETERS : Parcel* root, const char* country, int weight, char comparison
+* RETURNS : N/A
+*/
 void displayParcelsByWeight(Parcel* root, const char* country, int weight, char comparison)
 {
     if (root == NULL) {
@@ -410,7 +467,12 @@ void displayParcelsByWeight(Parcel* root, const char* country, int weight, char 
     displayParcelsByWeight(root->right, country, weight, comparison);
 }
 
-
+/*
+* FUNCTION : calculateTotals
+* DESCRIPTION : Calculates the total parcel weight and value for a given country
+* PARAMETERS : Parcel* root, const char* country, int* totalWeight, float* totalValuation
+* RETURNS : N/A
+*/
 void calculateTotals(Parcel* root, const char* country, int* totalWeight, float* totalValuation)
 {
     if (root == NULL) {
@@ -427,7 +489,12 @@ void calculateTotals(Parcel* root, const char* country, int* totalWeight, float*
     calculateTotals(root->right, country, totalWeight, totalValuation);
 }
 
-
+/*
+* FUNCTION : findParcelByValuation
+* DESCRIPTION : finds either the cheapest or most expensive parcel for a given country
+* PARAMETERS : Parcel* root, const char* country, Parcel** result, int criteria
+* RETURNS : N/A
+*/
 void findParcelByValuation(Parcel* root, const char* country, Parcel** result, int criteria)
 {
     if (root == NULL) {
@@ -451,7 +518,12 @@ void findParcelByValuation(Parcel* root, const char* country, Parcel** result, i
     findParcelByValuation(root->right, country, result, criteria);
 }
 
-
+/*
+* FUNCTION : findParcelByWeight
+* DESCRIPTION : Finds either the heaviest or lightest parcel for a given country
+* PARAMETERS : Parcel* root, int criteria
+* RETURNS : Parcel*
+*/
 Parcel* findParcelByWeight(Parcel* root, int criteria)
 {
     if (root == NULL) {
@@ -472,6 +544,12 @@ Parcel* findParcelByWeight(Parcel* root, int criteria)
     return root;
 }
 
+/*
+* FUNCTION : freeTable
+* DESCRIPTION : frees the hash table from memory
+* PARAMETERS : HashTable* table
+* RETURNS : N/A
+*/
 void freeTable(HashTable* table)
 {
     int i;
@@ -482,7 +560,12 @@ void freeTable(HashTable* table)
     }
 }
 
-
+/*
+* FUNCTION : freeTree
+* DESCRIPTION : frees a bst from memory
+* PARAMETERS : Parcel* root
+* RETURNS : N/A
+*/
 void freeTree(Parcel* root)
 {
     if (root == NULL) {
