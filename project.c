@@ -1,10 +1,15 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define TABLE_SIZE 127
 #define MAX_COUNTRY_LENGTH 20
+#define FIND_CHEAPEST 1
+#define FIND_MOST_EXPENSIVE 2
+#define FIND_LIGHTEST 3
+#define FIND_HEAVIEST 4
 
-typedef struct {
+typedef struct Parcel {
     char* destination;
     int weight;
     float valuation;
@@ -20,7 +25,7 @@ typedef struct {
 
 void initializeTable(HashTable* table);
 
-unsigned long hash(const char* text);
+unsigned long djb2hash(unsigned char* str);
 
 int getBucketIndex(const char* country);
 
@@ -43,6 +48,15 @@ void displayParcels(Parcel* root, const char* country);
 void displayParcelsByWeight(Parcel* root, const char* country, int weight, char comparison);
 
 void calculateTotals(Parcel* root, const char* country, int* totalWeight, float* totalValuation);
+
+void findParcelByValuation(Parcel* root, const char* country, Parcel** result, int criteria);
+
+Parcel* findParcelByWeight(Parcel* root, int criteria);
+
+void freeTable(HashTable* table);
+
+void freeTree(Parcel* root);
+
 
 
 
@@ -101,7 +115,6 @@ int main(void)
             }
 
             break;
-
         }
 
         case 3:
@@ -120,18 +133,56 @@ int main(void)
             printf("Total valuation: $%.2f\n", totalValuation);
 
             break;
-
         }
 
         case 4:
         {
-            
+            int index;
+            Parcel* cheapest = NULL;
+            Parcel* mostExpensive = NULL;
+
+            readCountry(country, sizeof(country));
+
+            index = getBucketIndex(country);
+
+            findParcelByValuation(table.buckets[index], country, &cheapest, FIND_CHEAPEST);
+
+            findParcelByValuation(table.buckets[index], country, &mostExpensive, FIND_MOST_EXPENSIVE);
+
+            if (cheapest == NULL || mostExpensive == NULL) {
+                printf("No parcels found for that country.\n");
+            }
+            else {
+                printf("Cheapest parcel: %s, %d grams, $%.2f\n", cheapest->destination, cheapest->weight, cheapest->valuation);
+                printf("Most expensive parcel: %s, %d grams, $%.2f\n", mostExpensive->destination, mostExpensive->weight, mostExpensive->valuation);
+            }
+
             break;
         }
 
         case 5:
         {
-            
+            int index;
+            Parcel* lightest;
+            Parcel* heaviest;
+
+            readCountry(country, sizeof(country));
+
+            index = getBucketIndex(country);
+
+            lightest = findParcelByWeight(table.buckets[index], FIND_LIGHTEST);
+
+            heaviest = findParcelByWeight(table.buckets[index], FIND_HEAVIEST
+            );
+
+            if (lightest == NULL || heaviest == NULL) {
+                printf("No parcels found for that country.\n");
+            }
+            else {
+                printf("Lightest parcel: %s, %d grams, $%.2f\n", lightest->destination, lightest->weight, lightest->valuation);
+                printf("Heaviest parcel: %s, %d grams, $%.2f\n", heaviest->destination, heaviest->weight, heaviest->valuation);
+            }
+
             break;
         }
 
@@ -143,6 +194,8 @@ int main(void)
             break;
         }
     }
+    freeTable(&table);
+
     return 0;
 }
 
@@ -157,7 +210,7 @@ void initializeTable(HashTable* table)
 }
 
 
-unsigned long hash(unsigned char* str)
+unsigned long djb2hash(unsigned char* str)
 {
     unsigned long hash = 5381;
     int c;
@@ -171,7 +224,7 @@ unsigned long hash(unsigned char* str)
 
 int getBucketIndex(const char* country)
 {
-    return (int)(hash(country) % TABLE_SIZE);
+    return (int)(djb2hash(country) % TABLE_SIZE);
 }
 
 
@@ -372,4 +425,73 @@ void calculateTotals(Parcel* root, const char* country, int* totalWeight, float*
     }
 
     calculateTotals(root->right, country, totalWeight, totalValuation);
+}
+
+
+void findParcelByValuation(Parcel* root, const char* country, Parcel** result, int criteria)
+{
+    if (root == NULL) {
+        return;
+    }
+
+    findParcelByValuation(root->left, country, result, criteria);
+
+    if (strcmp(root->destination, country) == 0) {
+        if (*result == NULL) {
+            *result = root;
+        }
+        else if (criteria == FIND_CHEAPEST && root->valuation < (*result)->valuation) {
+            *result = root;
+        }
+        else if (criteria == FIND_MOST_EXPENSIVE && root->valuation > (*result)->valuation) {
+            *result = root;
+        }
+    }
+
+    findParcelByValuation(root->right, country, result, criteria);
+}
+
+
+Parcel* findParcelByWeight(Parcel* root, int criteria)
+{
+    if (root == NULL) {
+        return NULL;
+    }
+
+    if (criteria == FIND_LIGHTEST) {
+        while (root->left != NULL) {
+            root = root->left;
+        }
+    }
+    else if (criteria == FIND_HEAVIEST) {
+        while (root->right != NULL) {
+            root = root->right;
+        }
+    }
+
+    return root;
+}
+
+void freeTable(HashTable* table)
+{
+    int i;
+
+    for (i = 0; i < TABLE_SIZE; i++) {
+        freeTree(table->buckets[i]);
+        table->buckets[i] = NULL;
+    }
+}
+
+
+void freeTree(Parcel* root)
+{
+    if (root == NULL) {
+        return;
+    }
+
+    freeTree(root->left);
+    freeTree(root->right);
+
+    free(root->destination);
+    free(root);
 }
