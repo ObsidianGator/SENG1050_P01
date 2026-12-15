@@ -42,6 +42,9 @@ void displayParcels(Parcel* root, const char* country);
 
 void displayParcelsByWeight(Parcel* root, const char* country, int weight, char comparison);
 
+void calculateTotals(Parcel* root, const char* country, int* totalWeight, float* totalValuation);
+
+
 
 int main(void)
 {
@@ -103,7 +106,21 @@ int main(void)
 
         case 3:
         {
+            int index;
+            int totalWeight = 0;
+            float totalValuation = 0.0f;
+
+            readCountry(country, sizeof(country));
+
+            index = getBucketIndex(country);
+
+            calculateTotals(table.buckets[index], country, &totalWeight, &totalValuation);
+
+            printf("Total parcel load: %d grams\n", totalWeight);
+            printf("Total valuation: $%.2f\n", totalValuation);
+
             break;
+
         }
 
         case 4:
@@ -338,4 +355,21 @@ void displayParcelsByWeight(Parcel* root, const char* country, int weight, char 
     }
 
     displayParcelsByWeight(root->right, country, weight, comparison);
+}
+
+
+void calculateTotals(Parcel* root, const char* country, int* totalWeight, float* totalValuation)
+{
+    if (root == NULL) {
+        return;
+    }
+
+    calculateTotals(root->left, country, totalWeight, totalValuation);
+
+    if (strcmp(root->destination, country) == 0) {
+        *totalWeight += root->weight;
+        *totalValuation += root->valuation;
+    }
+
+    calculateTotals(root->right, country, totalWeight, totalValuation);
 }
