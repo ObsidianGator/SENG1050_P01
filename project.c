@@ -30,11 +30,18 @@ void insertParcel(Parcel** root, Parcel* newParcel);
 
 void loadFile(HashTable* table, const char* filename);
 
+void readCountry(char* country, size_t size);
+
+void clearInputBuffer(void);
+
+void displayParcels(Parcel* root, const char* country);
+
 
 int main(void)
 {
     HashTable table;
     int choice = 0;
+    char country[MAX_COUNTRY_LENGTH + 1];
 
     initializeTable(&table);
 
@@ -53,7 +60,11 @@ int main(void)
         switch (choice) {
         case 1:
         {
-            
+            int index;
+            readCountry(country, sizeof(country));
+            index = getBucketIndex(country);
+            displayParcels(table.buckets[index], country);
+
             break;
         }
 
@@ -208,4 +219,43 @@ void loadFile(HashTable* table, const char* filename)
     }
 
     fclose(file);
+}
+
+
+void readCountry(char* country, size_t size)
+{
+    int result;
+
+    printf("Enter country name: ");
+
+    result = scanf_s(" %20[^\n]", country, (unsigned)size);
+
+    clearInputBuffer();
+
+    if (result != 1) {
+        country[0] = '\0';
+    }
+}
+
+void clearInputBuffer(void)
+{
+    int character;
+
+    while ((character = getchar()) != '\n' && character != EOF) {
+    }
+}
+
+void displayParcels(Parcel* root, const char* country)
+{
+    if (root == NULL) {
+        return;
+    }
+
+    displayParcels(root->left, country);
+
+    if (strcmp(root->destination, country) == 0) {
+        printParcel(root);
+    }
+
+    displayParcels(root->right, country);
 }
