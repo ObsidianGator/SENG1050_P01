@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="SENG1050_P01.vcxproj" />
+  <Project Path="SENG1050_P01.vcxproj" Id="eb6023da-6a08-4e69-9efe-6ab0da8ecc86" />
 </Solution>

@@ -45,7 +45,7 @@ void clearInputBuffer(void);
 void printParcel(const Parcel* parcel);
 void displayParcels(Parcel* root, const char* country);
 void displayParcelsByWeight(Parcel* root, const char* country, int weight, char comparison);
-void calculateTotals(Parcel* root, const char* country, int* totalWeight, float* totalValuation);
+int calculateTotals(Parcel* root, const char* country, int* totalWeight, float* totalValuation, int count);
 void findParcelByValuation(Parcel* root, const char* country, Parcel** result, int criteria);
 Parcel* findParcelByWeight(Parcel* root, int criteria);
 void freeTable(HashTable* table);
@@ -118,6 +118,7 @@ int main(void)
         case 3:
         {
             int index;
+            int count = 0;
             int totalWeight = 0;
             float totalValuation = 0.0f;
 
@@ -125,10 +126,11 @@ int main(void)
 
             index = getBucketIndex(country);
 
-            calculateTotals(table.buckets[index], country, &totalWeight, &totalValuation);
-
-            printf("Total parcel load: %d grams\n", totalWeight);
-            printf("Total valuation: $%.2f\n", totalValuation);
+            count = calculateTotals(table.buckets[index], country, &totalWeight, &totalValuation, count);
+            totalWeight = totalWeight / count;
+            totalValuation = totalValuation / count;
+            printf("Average parcel load: %d grams\n", totalWeight);
+            printf("Average valuation: $%.2f\n", totalValuation);
 
             break;
         }
@@ -473,20 +475,21 @@ void displayParcelsByWeight(Parcel* root, const char* country, int weight, char 
 * PARAMETERS : Parcel* root, const char* country, int* totalWeight, float* totalValuation
 * RETURNS : N/A
 */
-void calculateTotals(Parcel* root, const char* country, int* totalWeight, float* totalValuation)
+int calculateTotals(Parcel* root, const char* country, int* totalWeight, float* totalValuation, int count)
 {
-    if (root == NULL) {
-        return;
+    if (root == NULL) { 
+        return count;
     }
-
-    calculateTotals(root->left, country, totalWeight, totalValuation);
+    count += 1;
+    count = calculateTotals(root->left, country, totalWeight, totalValuation, count);
 
     if (strcmp(root->destination, country) == 0) {
         *totalWeight += root->weight;
         *totalValuation += root->valuation;
     }
 
-    calculateTotals(root->right, country, totalWeight, totalValuation);
+    count = calculateTotals(root->right, country, totalWeight, totalValuation, count);
+    return count;
 }
 
 /*
